@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Face Swap Şablon</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #121212;
+      color: #fff;
+      text-align: center;
+      padding: 16px;
+    }
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 420px;
+      margin: 0 auto 16px;
+    }
+    canvas {
+      border: 1px solid #444;
+      max-width: 100%;
+      background: #1e1e1e;
+    }
+  </style>
+</head>
+<body>
+  <h2>Face Swap Prototip</h2>
+
+  <div class="controls">
+    <label>1. Əsas şəkil: <input type="file" id="baseImg" accept="image/*"></label>
+    <label>2. Üz şəkli: <input type="file" id="faceImg" accept="image/*"></label>
+    <label>X mövqeyi: <input type="range" id="posX" min="0" max="400" value="120"></label>
+    <label>Y mövqeyi: <input type="range" id="posY" min="0" max="400" value="100"></label>
+    <label>Ölçü (px): <input type="range" id="size" min="40" max="250" value="110"></label>
+  </div>
+
+  <canvas id="canvas" width="360" height="440"></canvas>
+
+  <script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    const baseInput = document.getElementById("baseImg");
+    const faceInput = document.getElementById("faceImg");
+    const posX = document.getElementById("posX");
+    const posY = document.getElementById("posY");
+    const size = document.getElementById("size");
+
+    let baseImg = null;
+    let faceImg = null;
+
+    function loadImage(file, callback) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => callback(img);
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (baseImg) {
+        ctx.drawImage(baseImg, 0, 0, canvas.width, canvas.height);
+      }
+      if (faceImg) {
+        const x = Number(posX.value);
+        const y = Number(posY.value);
+        const s = Number(size.value);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x + s / 2, y + s / 2, s / 2, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(faceImg, x, y, s, s);
+        ctx.restore();
+      }
+    }
+
+    baseInput.addEventListener("change", (e) => {
+      if (e.target.files[0]) loadImage(e.target.files[0], (img) => { baseImg = img; render(); });
+    });
+
+    faceInput.addEventListener("change", (e) => {
+      if (e.target.files[0]) loadImage(e.target.files[0], (img) => { faceImg = img; render(); });
+    });
+
+    [posX, posY, size].forEach((el) => el.addEventListener("input", render));
+  </script>
+</body>
+</html>
